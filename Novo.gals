@@ -1,0 +1,362 @@
+#Options
+GenerateScanner = true
+GenerateParser = true
+Language = C++
+ScannerName = Lexico
+ParserName = Sintatico
+SemanticName = Semantico
+ScannerCaseSensitive = true
+ScannerTable = Full
+Input = String
+Parser = SLR
+#RegularDefinitions
+
+#Tokens
+//IDENTIFICADORES
+ID: [a-zA-Z_][a-zA-Z0-9_]*
+
+
+//COMENTARIOS (M1)
+SINGLE_LINE_COMMENT: [/][/].*
+MULTI_LINE_COMMENT: /\*([^\*]|[\r\n]|(\*+([^\*/]|[\r\n])))*\*+/
+
+
+//PALAVRAS RESERVADAS
+IF = ID: "if"
+THEN = ID: "then"
+ELSE = ID: "else"
+END = ID: "end"
+
+OUTPUT = ID: "cout"
+INPUT = ID: "cin"
+
+TOKEN_INT = ID: "int"
+TOKEN_FLOAT = ID: "float"
+TOKEN_BOOL = ID: "bool"
+TOKEN_CHAR = ID: "char"
+TOKEN_DOUBLE = ID: "double"
+TOKEN_STRING = ID: "string"
+TOKEN_VOID = ID: "void"
+TRUE = ID: "true"
+FALSE = ID: "false"
+
+// LOOP
+WHILE = ID: "while"
+FOR = ID: "for"
+DO = ID: "do"
+
+// FUNÇÕES
+RETURN = ID: "return"
+PROC = ID: "proc"
+
+//OPERADORES RELACIONAIS
+MAIOR: ">"
+MENOR: "<"
+MAIOR_IGUAL: ">="
+MENOR_IGUAL: "<="
+IGUAL_RELACIONAL: "=="
+DIFERENTE: "!="
+IGUAL: "="
+
+
+//OPERADORES LOGICOS
+AND: "&&"
+OR: "||"
+NOT: "!"
+
+
+//OPERADORES BIT A BIT
+BIT_SHIFT_RIGHT: ">>"
+BIT_SHIFT_LEFT: "<<"
+BIT_AND: "&"
+BIT_OR: "|"
+BIT_NOT: "~"
+BIT_XOR: "^"
+
+//OPERADORES ARITMETICOS
+ADD: \+
+SUB: "-"
+MUL: \*
+DIV: "/"
+MOD: "%"
+
+
+//LITERAIS
+
+//INTEIRO DECIMAL
+INTEGER_DECIMAL: [0-9]+
+
+//INTEIRO BINARIO
+INTEGER_BINARY : "0b"[01]+
+
+//INTEIRO HEXADECIMAL
+INTEGER_HEX : "0x"[0-9a-fA-F]+
+
+//REAL
+FLOAT: [0-9]+"."[0-9]+
+
+//STRING
+STRING: \"[^\"]*\"
+
+//CHAR
+CHAR: '[^']'
+
+
+//DELIMITADORES E PONTUADORES
+COMMA: ","
+DOT: "."
+SEMICOLON: ";"
+COLON: ":"
+
+LEFT_BRACE: "{"
+RIGHT_BRACE: "}"
+
+LEFT_BRACKET: "["
+RIGHT_BRACKET: "]"
+
+LEFT_PARENTHESES: "("
+RIGHT_PARENTHESES: ")"
+
+
+//ESPACOS
+:[\s\t\r\n\b]*
+#NonTerminals
+<l_cmd>
+<item>
+<cmd>
+<decl_ou_func>
+<decl_ou_func_linha>
+<resto_dec>
+<lista_ids_linha>
+<id_item_linha>
+<vetor_init_opt>
+<tipo>
+<cmd_id>
+<cmd_id_linha>
+<destino_linha>
+<io>
+<out_seq>
+<out_seq_linha>
+<in_seq>
+<in_seq_linha>
+<in_item>
+<in_item_linha>
+<if>
+<else_opt>
+<while>
+<for>
+<init_opt>
+<exp_opt>
+<update_opt>
+<atrib_for>
+<do_while>
+<proc_decl>
+<param_list_opt>
+<param_list>
+<param_list_linha>
+<param>
+<param_vetor_opt>
+<arg_list_opt>
+<arg_list>
+<arg_list_linha>
+<exp>
+<exp_linha>
+<exp1>
+<exp1_linha>
+<exp2>
+<exp2_linha>
+<exp3>
+<exp3_linha>
+<exp4>
+<exp4_linha>
+<exp5>
+<exp5_linha>
+<exp6>
+<exp6_linha>
+<exp7>
+<exp7_linha>
+<exp8>
+<exp8_linha>
+<exp9>
+<exp10>
+<id_exp_linha>
+<op_rel>
+<op_shift>
+<op_arit_baixa>
+<op_arit_alta>
+<op_unario>
+#Grammar
+<l_cmd> ::= <item> <l_cmd> | î;
+
+<item> ::= <cmd>
+         | SINGLE_LINE_COMMENT
+         | MULTI_LINE_COMMENT;
+
+<cmd> ::= <decl_ou_func>
+        | <proc_decl>
+        | <if>
+        | <while>
+        | <for>
+        | <do_while>
+        | <io>
+        | <cmd_id>;
+
+<decl_ou_func> ::= <tipo> ID #10 <decl_ou_func_linha>;
+
+<decl_ou_func_linha> ::= <resto_dec> SEMICOLON #11
+                        | LEFT_PARENTHESES #60 <param_list_opt> RIGHT_PARENTHESES
+                          LEFT_BRACE #61 <l_cmd> RETURN <exp> #62 SEMICOLON RIGHT_BRACE #63;
+
+<resto_dec> ::= <id_item_linha> <lista_ids_linha>;
+
+<lista_ids_linha> ::= COMMA ID #10 <id_item_linha> <lista_ids_linha> | î;
+
+<id_item_linha> ::= IGUAL <exp> #12
+                  | LEFT_BRACKET INTEGER_DECIMAL #13 RIGHT_BRACKET <vetor_init_opt>
+                  | î;
+
+<vetor_init_opt> ::= IGUAL <exp> #14 | î;
+
+<tipo> ::= TOKEN_INT #1
+         | TOKEN_FLOAT #2
+         | TOKEN_BOOL #3
+         | TOKEN_CHAR #4
+         | TOKEN_DOUBLE #5
+         | TOKEN_STRING #6
+         | TOKEN_VOID #7;
+
+<cmd_id> ::= ID #20 <cmd_id_linha>;
+
+<cmd_id_linha> ::= <destino_linha> IGUAL <exp> #21 SEMICOLON
+                 | LEFT_PARENTHESES #90 <arg_list_opt> RIGHT_PARENTHESES #91 SEMICOLON;
+
+<destino_linha> ::= LEFT_BRACKET <exp> #22 RIGHT_BRACKET | î;
+
+<io> ::= OUTPUT #30 <out_seq> SEMICOLON #31
+       | INPUT #32 <in_seq> SEMICOLON #33;
+
+<out_seq> ::= BIT_SHIFT_LEFT <exp> #34 <out_seq_linha>;
+
+<out_seq_linha> ::= BIT_SHIFT_LEFT <exp> #34 <out_seq_linha> | î;
+
+<in_seq> ::= BIT_SHIFT_RIGHT <in_item> <in_seq_linha>;
+
+<in_seq_linha> ::= BIT_SHIFT_RIGHT <in_item> <in_seq_linha> | î;
+
+<in_item> ::= ID #35 <in_item_linha>;
+
+<in_item_linha> ::= LEFT_BRACKET <exp> #36 RIGHT_BRACKET | î;
+
+<if> ::= IF LEFT_PARENTHESES <exp> #40 RIGHT_PARENTHESES
+         LEFT_BRACE #41 <l_cmd> RIGHT_BRACE #42 <else_opt>;
+
+<else_opt> ::= ELSE LEFT_BRACE #43 <l_cmd> RIGHT_BRACE #44 | î;
+
+<while> ::= WHILE LEFT_PARENTHESES #50 <exp> #51 RIGHT_PARENTHESES
+            LEFT_BRACE #52 <l_cmd> RIGHT_BRACE #53;
+
+<for> ::= FOR LEFT_PARENTHESES #70 <init_opt> SEMICOLON #71 <exp_opt> SEMICOLON #72 <update_opt> RIGHT_PARENTHESES
+          LEFT_BRACE #73 <l_cmd> RIGHT_BRACE #74;
+
+<init_opt> ::= <atrib_for> | î;
+
+<exp_opt> ::= <exp> #75 | î;
+
+<update_opt> ::= <atrib_for> | î;
+
+<atrib_for> ::= ID #76 <destino_linha> IGUAL <exp> #77;
+
+<do_while> ::= DO LEFT_BRACE #80 <l_cmd> RIGHT_BRACE #81
+               WHILE LEFT_PARENTHESES <exp> #82 RIGHT_PARENTHESES SEMICOLON #83;
+
+<proc_decl> ::= PROC ID #100 LEFT_PARENTHESES #101 <param_list_opt> RIGHT_PARENTHESES
+                LEFT_BRACE #102 <l_cmd> RIGHT_BRACE #103;
+
+<param_list_opt> ::= <param_list> | î;
+
+<param_list> ::= <param> <param_list_linha>;
+
+<param_list_linha> ::= COMMA <param> <param_list_linha> | î;
+
+<param> ::= <tipo> ID #110 <param_vetor_opt>;
+
+<param_vetor_opt> ::= LEFT_BRACKET RIGHT_BRACKET #111 | î;
+
+<arg_list_opt> ::= <arg_list> | î;
+
+<arg_list> ::= <exp> #120 <arg_list_linha>;
+
+<arg_list_linha> ::= COMMA <exp> #120 <arg_list_linha> | î;
+
+<exp> ::= <exp1> <exp_linha>;
+
+<exp_linha> ::= OR <exp1> #200 <exp_linha> | î;
+
+<exp1> ::= <exp2> <exp1_linha>;
+
+<exp1_linha> ::= AND <exp2> #201 <exp1_linha> | î;
+
+<exp2> ::= <exp3> <exp2_linha>;
+
+<exp2_linha> ::= BIT_OR <exp3> #202 <exp2_linha> | î;
+
+<exp3> ::= <exp4> <exp3_linha>;
+
+<exp3_linha> ::= BIT_XOR <exp4> #203 <exp3_linha> | î;
+
+<exp4> ::= <exp5> <exp4_linha>;
+
+<exp4_linha> ::= BIT_AND <exp5> #204 <exp4_linha> | î;
+
+<exp5> ::= <exp6> <exp5_linha>;
+
+<exp5_linha> ::= <op_rel> <exp6> #205 <exp5_linha> | î;
+
+<exp6> ::= <exp7> <exp6_linha>;
+
+<exp6_linha> ::= <op_shift> <exp7> #206 <exp6_linha> | î;
+
+<exp7> ::= <exp8> <exp7_linha>;
+
+<exp7_linha> ::= <op_arit_baixa> <exp8> #207 <exp7_linha> | î;
+
+<exp8> ::= <exp9> <exp8_linha>;
+
+<exp8_linha> ::= <op_arit_alta> <exp9> #208 <exp8_linha> | î;
+
+<exp9> ::= <op_unario> <exp9> #209
+         | <exp10>;
+
+<exp10> ::= INTEGER_DECIMAL #220
+          | INTEGER_BINARY #221
+          | INTEGER_HEX #222
+          | FLOAT #223
+          | STRING #224
+          | CHAR #225
+          | ID #226 <id_exp_linha>
+          | LEFT_PARENTHESES <exp> RIGHT_PARENTHESES;
+
+<id_exp_linha> ::= LEFT_BRACKET <exp> #227 RIGHT_BRACKET
+                 | LEFT_PARENTHESES #228 <arg_list_opt> RIGHT_PARENTHESES #229
+                 | î;
+
+<op_rel> ::= MAIOR #300
+           | MENOR #301
+           | MAIOR_IGUAL #302
+           | MENOR_IGUAL #303
+           | IGUAL_RELACIONAL #304
+           | DIFERENTE #305;
+
+<op_shift> ::= BIT_SHIFT_LEFT #310
+             | BIT_SHIFT_RIGHT #311;
+
+<op_arit_baixa> ::= ADD #320
+                  | SUB #321;
+
+<op_arit_alta> ::= MUL #330
+                 | DIV #331
+                 | MOD #332;
+
+<op_unario> ::= SUB #340
+              | NOT #341
+              | BIT_NOT #342;
